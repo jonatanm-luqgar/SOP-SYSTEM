@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Optimal Life · La Caja de Herramientas</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'] },
+          colors: {
+            workshop: '#14161a',
+            surface: '#1c1f26',
+            surfaceAlt: '#232730',
+            amberWarm: '#d97706',
+            amberGlow: '#f59e0b',
+            chalk: '#f5f5f4'
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #14161a;
+      color: #f5f5f4;
+      font-family: 'Inter', sans-serif;
+    }
+    .grid-bg {
+      background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+      background-size: 36px 36px;
+    }
+    @keyframes pulseHighlight {
+      0% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.55); border-color: rgba(245, 158, 11, 0.9); }
+      70% { box-shadow: 0 0 0 10px rgba(245, 158, 11, 0); border-color: rgba(245, 158, 11, 0.6); }
+      100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0); border-color: rgba(255, 255, 255, 0.1); }
+    }
+    .highlight-new {
+      animation: pulseHighlight 2.2s ease-out 1;
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-amber-600/40 selection:text-amber-100">
+
+  <!-- 1. HEADER COMPACTO -->
+  <header class="sticky top-0 z-40 border-b border-white/10 bg-[#14161a]/90 backdrop-blur-md">
+    <div class="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
+      <div class="flex items-center gap-3">
+        <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-amber-600/20 text-amber-500 ring-1 ring-amber-500/40">
+          <!-- Icono caja de herramientas -->
+          <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M20 7h-4V5a2 2 0 00-2-2h-4a2 2 0 00-2 2v2H4a2 2 0 00-2 2v9a2 2 0 002 2h16a2 2 0 002-2V9a2 2 0 00-2-2zM10 5h4v2h-4V5zm-2 8h8" />
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <h1 class="truncate text-sm font-bold tracking-tight text-stone-100 sm:text-base">
+            La Caja de Herramientas · <span class="text-amber-500">Optimal Life</span>
+          </h1>
+          <p class="truncate text-[11px] text-zinc-400">
+            Sistema de Optimización Restringida de la Existencia Humana
+          </p>
+        </div>
+      </div>
+
+      <!-- Indicador discreto de sincronización -->
+      <div class="flex shrink-0 items-center gap-2 rounded-full border border-white/10 bg-[#1c1f26] px-3 py-1.5 text-[11px] font-medium text-zinc-300">
+        <span id="sync-dot" class="h-2 w-2 rounded-full bg-amber-500"></span>
+        <span id="sync-text" class="hidden sm:inline">Sincronizando...</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="grid-bg pb-16">
+    <!-- 2. SECCIÓN PRINCIPAL (AL INICIO): FILTRO DE ADMISIÓN Y CLASIFICADOR AUTOMÁTICO -->
+    <section id="clasificador" class="border-b border-white/10 py-10 sm:py-12">
+      <div class="mx-auto max-w-5xl px-4 sm:px-6">
+        <div class="mb-6 flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
+          <div>
+            <span class="inline-flex items-center gap-1.5 rounded-full border border-amber-500/30 bg-amber-500/10 px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wider text-amber-400">
+              Entrada Directa al Taller
+            </span>
+            <h2 class="mt-2 text-2xl font-bold tracking-tight text-stone-100 sm:text-3xl">
+              Filtro de Admisión y Clasificador Automático
+            </h2>
+            <p class="mt-1 text-sm text-zinc-400">
+              Introduce una nueva teoría o conocimiento; el sistema analizará su afinidad y la ubicará automáticamente en el cajón correspondiente (<strong class="text-stone-200">OL1–OL5</strong>) o en revisión (<strong class="text-amber-400">OL6</strong>).
+            </p>
+          </div>
+          <a href="#cajones" class="inline-flex shrink-0 items-center gap-1.5 text-xs font-medium text-amber-400 transition hover:text-amber-300">
+            Ver los 6 cajones
+            <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+            </svg>
+          </a>
+        </div>
+
+        <form id="theory-form" class="rounded-3xl border border-white/10 bg-[#1c1f26] p-5 shadow-2xl sm:p-7">
+          <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-12">
+            <!-- Nombre (obligatorio) -->
+            <div class="lg:col-span-6">
+              <label for="input-title" class="block text-xs font-semibold text-zinc-300">
+                Nombre de la teoría o conocimiento <span class="text-amber-500">*</span>
+              </label>
+              <input id="input-title" type="text" required
+                placeholder="Ej. Teoría de la motivación humana"
+                class="mt-1.5 w-full rounded-xl border border-white/10 bg-[#14161a] px-3.5 py-2.5 text-sm text-stone-100 placeholder-zinc-500 outline-none transition focus:border-amber-500" />
+            </div>
+
+            <!-- Autor(es) -->
+            <div class="lg:col-span-6">
+              <label for="input-author" class="block text-xs font-semibold text-zinc-300">
+                Autor(es)
+              </label>
+              <input id="input-author" type="text"
+                placeholder="Ej. Abraham Maslow"
+                class="mt-1.5 w-full rounded-xl border border-white/10 bg-[#14161a] px-3.5 py-2.5 text-sm text-stone-100 placeholder-zinc-500 outline-none transition focus:border-amber-500" />
+            </div>
+
+            <!-- Publicación / Obra -->
+            <div class="lg:col-span-5">
+              <label for="input-publication" class="block text-xs font-semibold text-zinc-300">
+                Publicación / Obra
+              </label>
+              <input id="input-publication" type="text"
+                placeholder="Ej. A Theory of Human Motivation"
+                class="mt-1.5 w-full rounded-xl border border-white/10 bg-[#14161a] px-3.5 py-2.5 text-sm text-stone-100 placeholder-zinc-500 outline-none transition focus:border-amber-500" />
+            </div>
+
+            <!-- Año -->
+            <div class="lg:col-span-3">
+              <label for="input-year" class="block text-xs font-semibold text-zinc-300">
+                Año
+              </label>
+              <input id="input-year" type="text"
+                placeholder="Ej. 1943"
+                class="mt-1.5 w-full rounded-xl border border-white/10 bg-[#14161a] px-3.5 py-2.5 text-sm text-stone-100 placeholder-zinc-500 outline-none transition focus:border-amber-500" />
+            </div>
+
+            <!-- Estado -->
+            <div class="lg:col-span-4">
+              <label for="input-status" class="block text-xs font-semibold text-zinc-300">
+                Estado en el marco
+              </label>
+              <select id="input-status"
+                class="mt-1.5 w-full rounded-xl border border-white/10 bg-[#14161a] px-3.5 py-2.5 text-sm text-stone-100 outline-none transition focus:border-amber-500">
+                <option value="Desarrollada">Desarrollada</option>
+                <option value="Nombrada">Nombrada</option>
+              </select>
+            </div>
+
+            <!-- Referencia / regla de decisión / comentario -->
+            <div class="sm:col-span-2 lg:col-span-12">
+              <label for="input-comment" class="block text-xs font-semibold text-zinc-300">
+                Referencia, regla de decisión o comentario <span class="font-normal text-zinc-500">(opcional, ayuda a clasificar)</span>
+              </label>
+              <textarea id="input-comment" rows="2"
+                placeholder="¿Qué regla de decisión o hipótesis contrastable aporta a tu vida diaria?"
+                class="mt-1.5 w-full rounded-xl border border-white/10 bg-[#14161a] px-3.5 py-2.5 text-sm text-stone-100 placeholder-zinc-500 outline-none transition focus:border-amber-500"></textarea>
+            </div>
+          </div>
+
+          <div class="mt-5 flex flex-col items-stretch justify-between gap-3 sm:flex-row sm:items-center">
+            <p class="text-[11px] text-zinc-400">
+              Si existe empate entre módulos o afinidad insuficiente, se guardará automáticamente en <strong class="text-amber-400">OL6 (En proceso de asignación)</strong>.
+            </p>
+            <button type="submit"
+              class="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-amber-600 px-6 py-3 text-sm font-semibold text-stone-950 shadow-lg shadow-amber-900/30 transition hover:bg-amber-500 active:scale-[0.98]">
+              <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+              </svg>
+              Clasificar y añadir al cajón
+            </button>
+          </div>
+        </form>
+
+        <!-- Banner dinámico de resultado de clasificación -->
+        <div id="classification-banner" class="mt-4 hidden rounded-2xl border border-amber-500/40 bg-amber-500/10 p-4 text-sm text-stone-100 shadow-lg transition-all"></div>
+      </div>
+    </section>
+
+    <!-- 3. SECCIÓN: LOS 6 CAJONES DE HERRAMIENTAS -->
+    <section id="cajones" class="mx-auto max-w-5xl px-4 py-12 sm:px-6">
+      <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+        <div>
+          <p class="text-xs font-semibold uppercase tracking-widest text-amber-500">El Marco de Orientación</p>
+          <h2 class="mt-1 text-2xl font-bold text-stone-100 sm:text-3xl">Los 6 Cajones de Herramientas</h2>
+          <p class="mt-1 text-sm text-zinc-400">
+            Explora, busca, mueve teorías entre cajones o elimina elementos en tiempo real.
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="toggleAllDrawers(true)"
+            class="rounded-xl border border-white/10 bg-[#1c1f26] px-3 py-2 text-xs font-medium text-zinc-300 transition hover:border-amber-500/40 hover:text-amber-300">
+            Abrir todos
+          </button>
+          <button onclick="toggleAllDrawers(false)"
+            class="rounded-xl border border-white/10 bg-[#1c1f26] px-3 py-2 text-xs font-medium text-zinc-300 transition hover:border-white/25 hover:text-stone-100">
+            Cerrar todos
+          </button>
+        </div>
+      </div>
+
+      <!-- Buscador rápido -->
+      <div class="mt-6 flex items-center gap-3 rounded-2xl border border-white/10 bg-[#1c1f26] px-4 py-2.5 focus-within:border-amber-500/60">
+        <svg class="h-4 w-4 shrink-0 text-zinc-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z" />
+        </svg>
+        <input id="search-input" type="text" placeholder="Buscar por título, autor, obra o comentario..."
+          class="w-full bg-transparent text-sm text-stone-100 placeholder-zinc-500 outline-none" />
+        <button id="clear-search" class="hidden rounded-lg px-2 py-1 text-xs text-zinc-400 hover:bg-white/5 hover:text-stone-200">
+          Limpiar
+        </button>
+      </div>
+
+      <!-- Contenedor de acordeones OL1–OL6 -->
+      <div class="mt-3 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div class="flex flex-wrap gap-2">
+          <select id="module-filter" class="rounded-xl border border-white/10 bg-[#1c1f26] px-3 py-2 text-xs text-stone-200 outline-none focus:border-amber-500">
+            <option value="all">Todos los cajones</option><option>OL1</option><option>OL2</option><option>OL3</option><option>OL4</option><option>OL5</option><option>OL6</option>
+          </select>
+          <select id="status-filter" class="rounded-xl border border-white/10 bg-[#1c1f26] px-3 py-2 text-xs text-stone-200 outline-none focus:border-amber-500">
+            <option value="all">Todos los estados</option><option>Desarrollada</option><option>Nombrada</option>
+          </select>
+          <select id="sort-select" class="rounded-xl border border-white/10 bg-[#1c1f26] px-3 py-2 text-xs text-stone-200 outline-none focus:border-amber-500">
+            <option value="recent">Más recientes</option><option value="title">Título A–Z</option><option value="year">Año</option><option value="module">Cajón OL</option>
+          </select>
+        </div>
+        <p id="theory-count" class="text-xs text-zinc-400">0 teorías</p>
+      </div>
+      <div id="drawers-container" class="mt-6 space-y-4">
+        <!-- Renderizado dinámico -->
+      </div>
+    </section>
+
+    <!-- 4. SECCIÓN: MESA DE TRABAJO: LOS 9 AXIOMAS FUNDAMENTALES -->
+    <section id="axiomas" class="border-t border-white/10 bg-[#181b21]/60 py-12">
+      <div class="mx-auto max-w-5xl px-4 sm:px-6">
+        <div class="text-center">
+          <p class="text-xs font-semibold uppercase tracking-widest text-amber-500">Los Cimientos del Taller</p>
+          <h2 class="mt-1 text-2xl font-bold text-stone-100 sm:text-3xl">Mesa de Trabajo: Los Axiomas Fundamentales</h2><p id="axioms-count" class="mt-2 text-xs text-zinc-500">10 axiomas fundamentales</p>
+          <p class="mx-auto mt-1.5 max-w-2xl text-sm text-zinc-400">
+            Supuestos base de coherencia interna que sostienen la Metateoría de la Vida Óptima antes de abrir cualquier cajón.
+          </p>
+        </div>
+
+        <div id="axioms-grid" class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <!-- Renderizado dinámico -->
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 5. FOOTER MÍNIMO -->
+  <footer class="border-t border-white/10 bg-[#14161a] py-6">
+    <div class="mx-auto flex max-w-5xl flex-col items-center justify-between gap-3 px-4 text-xs text-zinc-500 sm:flex-row sm:px-6">
+      <p>Optimal Life · Aplicación independiente</p>
+      <button onclick="openConfigModal()"
+        class="rounded-lg border border-white/10 bg-[#1c1f26] px-3 py-1.5 font-medium text-zinc-300 transition hover:border-amber-500/40 hover:text-amber-300">
+        Configurar / Exportar datos
+      </button>
+    </div>
+  </footer>
+
+  <!-- MODAL: CONFIGURAR / EXPORTAR DATOS -->
+  <div id="config-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 p-4 backdrop-blur-sm">
+    <div class="w-full max-w-lg rounded-3xl border border-white/10 bg-[#1c1f26] p-6 shadow-2xl">
+      <div class="flex items-start justify-between gap-4">
+        <div>
+          <h3 class="text-lg font-bold text-stone-100">Respaldo y Configuración</h3>
+          <p class="mt-1 text-xs text-zinc-400">Gestiona copias de seguridad y revisa el estado de sincronización de Optimal Life.</p>
+        </div>
+        <button onclick="closeConfigModal()" class="rounded-lg p-1.5 text-zinc-400 hover:bg-white/5 hover:text-stone-100">
+          <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="mt-5 space-y-4">
+        <div class="rounded-2xl border border-white/10 bg-[#14161a] p-4">
+          <p class="text-xs font-semibold text-stone-200">Exportar backup JSON</p>
+          <p class="mt-1 text-xs text-zinc-400">Descarga todas las teorías guardadas actualmente en tus 6 cajones.</p>
+          <button onclick="exportJSON()"
+            class="mt-3 inline-flex items-center gap-2 rounded-xl bg-amber-600 px-4 py-2 text-xs font-semibold text-stone-950 transition hover:bg-amber-500">
+            <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V4" />
+            </svg>
+            Descargar backup (.json)
+          </button>
+          <label class="mt-3 inline-flex cursor-pointer items-center gap-2 rounded-xl border border-white/10 px-4 py-2 text-xs font-semibold text-zinc-200 hover:border-amber-500/40">Importar backup JSON<input id="import-json" type="file" accept="application/json,.json" class="hidden"></label>
+        </div>
+
+        <div class="rounded-2xl border border-white/10 bg-[#14161a] p-4">
+          <p class="text-xs font-semibold text-stone-200">Sincronización multidispositivo</p>
+          <p class="mt-1 text-xs leading-relaxed text-zinc-400">Optimal Life funciona de forma independiente. Puedes utilizar almacenamiento local en este dispositivo o conectar tu propio proyecto Firebase para sincronizar teorías y axiomas entre dispositivos.</p>
+          <p id="cloud-detail" class="mt-2 text-[11px] text-amber-300">Modo local preparado.</p>
+          <label class="mt-4 block text-xs font-semibold text-stone-200" for="firebase-config">Configuración web de Firebase (JSON)</label>
+          <textarea id="firebase-config" rows="6" spellcheck="false" placeholder='{"apiKey":"…","authDomain":"…","projectId":"…","appId":"…"}' class="mt-2 w-full rounded-xl border border-white/10 bg-[#0f1115] p-3 font-mono text-[11px] text-stone-200 placeholder-zinc-600 outline-none focus:border-amber-500"></textarea>
+          <p class="mt-2 text-[10px] leading-relaxed text-zinc-500">Pega la configuración de tu aplicación web de Firebase. No pegues claves privadas ni cuentas de servicio. Usa el mismo proyecto y la misma clave de sincronización en tus dispositivos.</p>
+          <div class="mt-3 flex flex-wrap gap-2">
+            <button id="save-firebase-config" type="button" class="rounded-xl bg-amber-600 px-3 py-2 text-xs font-semibold text-stone-950 hover:bg-amber-500">Guardar y conectar</button>
+            <button id="use-local-mode" type="button" class="rounded-xl border border-white/10 px-3 py-2 text-xs font-semibold text-zinc-300 hover:border-white/30">Usar solo este dispositivo</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="mt-5 flex justify-end">
+        <button onclick="closeConfigModal()" class="rounded-xl bg-white/10 px-4 py-2 text-xs font-semibold text-stone-100 hover:bg-white/20">
+          Cerrar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL DE CONFIRMACIÓN DE ELIMINACIÓN (sin usar confirm()/alert()) -->
+  <div id="delete-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 p-4 backdrop-blur-sm">
+    <div class="w-full max-w-sm rounded-3xl border border-white/10 bg-[#1c1f26] p-6 shadow-2xl">
+      <h3 class="text-base font-bold text-stone-100">¿Eliminar teoría?</h3>
+      <p id="delete-modal-text" class="mt-2 text-xs leading-relaxed text-zinc-400"></p>
+      <div class="mt-5 flex justify-end gap-2">
+        <button onclick="closeDeleteModal()" class="rounded-xl bg-white/10 px-4 py-2 text-xs font-semibold text-stone-200 hover:bg-white/20">
+          Cancelar
+        </button>
+        <button id="confirm-delete-btn" class="rounded-xl bg-rose-600 px-4 py-2 text-xs font-semibold text-white hover:bg-rose-500">
+          Eliminar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL DE EDICIÓN -->
+  <div id="edit-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 p-4 backdrop-blur-sm">
+    <form id="edit-form" class="w-full max-w-2xl rounded-3xl border border-white/10 bg-[#1c1f26] p-6 shadow-2xl">
+      <div class="flex items-start justify-between gap-4"><div><h3 class="text-lg font-bold text-stone-100">Editar teoría</h3><p class="mt-1 text-xs text-zinc-400">Los cambios se sincronizarán con tus dispositivos.</p></div><button type="button" onclick="closeEditModal()" class="rounded-lg p-1.5 text-zinc-400 hover:bg-white/5">✕</button></div>
+      <input id="edit-id" type="hidden" />
+      <div class="mt-4 grid gap-3 sm:grid-cols-2">
+        <label class="text-xs text-zinc-300 sm:col-span-2">Título *<input id="edit-title" required class="mt-1 w-full rounded-xl border border-white/10 bg-[#14161a] px-3 py-2.5 text-sm text-white" /></label>
+        <label class="text-xs text-zinc-300">Autor<input id="edit-author" class="mt-1 w-full rounded-xl border border-white/10 bg-[#14161a] px-3 py-2.5 text-sm text-white" /></label>
+        <label class="text-xs text-zinc-300">Publicación / obra<input id="edit-publication" class="mt-1 w-full rounded-xl border border-white/10 bg-[#14161a] px-3 py-2.5 text-sm text-white" /></label>
+        <label class="text-xs text-zinc-300">Año<input id="edit-year" class="mt-1 w-full rounded-xl border border-white/10 bg-[#14161a] px-3 py-2.5 text-sm text-white" /></label>
+        <label class="text-xs text-zinc-300">Estado<select id="edit-status" class="mt-1 w-full rounded-xl border border-white/10 bg-[#14161a] px-3 py-2.5 text-sm text-white"><option>Desarrollada</option><option>Nombrada</option></select></label>
+        <label class="text-xs text-zinc-300">Cajón<select id="edit-module" class="mt-1 w-full rounded-xl border border-white/10 bg-[#14161a] px-3 py-2.5 text-sm text-white"><option>OL1</option><option>OL2</option><option>OL3</option><option>OL4</option><option>OL5</option><option>OL6</option></select></label>
+        <label class="text-xs text-zinc-300 sm:col-span-2">Comentario / referencia<textarea id="edit-comment" rows="3" class="mt-1 w-full rounded-xl border border-white/10 bg-[#14161a] px-3 py-2.5 text-sm text-white"></textarea></label>
+      </div>
+      <div class="mt-5 flex justify-end gap-2"><button type="button" onclick="closeEditModal()" class="rounded-xl bg-white/10 px-4 py-2 text-xs font-semibold text-stone-200">Cancelar</button><button type="submit" class="rounded-xl bg-amber-600 px-4 py-2 text-xs font-semibold text-stone-950">Guardar cambios</button></div>
+    </form>
+  </div>
+
+  <!-- Toast discreto -->
+  <div id="toast" class="pointer-events-none fixed bottom-5 right-5 z-50 translate-y-4 rounded-xl border border-amber-500/40 bg-[#1c1f26] px-4 py-2.5 text-xs font-medium text-stone-100 opacity-0 shadow-2xl transition-all duration-300"></div>
+
+  <!-- SCRIPT PRINCIPAL CON FIREBASE FIRESTORE -->
+  <script type="module">
+    // Optimal Life es autónoma: no depende de ningún proyecto o módulo externo.
+    const FIREBASE_CONFIG_KEY = 'optimal-life-firebase-config-v1';
+    const LOCAL_DATA_KEY = 'optimal-life-data-v1';
+    const SYNC_KEY = 'optimal-life-shared';
+
+    const DRAWERS = [
+      {
+        id: 'OL1',
+        label: 'Cajón 1 (OL1)',
+        title: 'Valores y prioridades',
+        subtitle: 'Función objetivo',
+        accent: 'border-amber-500/40 text-amber-400 bg-amber-500/10'
+      },
+      {
+        id: 'OL2',
+        label: 'Cajón 2 (OL2)',
+        title: 'Epistemología y toma de decisiones',
+        subtitle: 'Algoritmo de elección',
+        accent: 'border-sky-500/40 text-sky-400 bg-sky-500/10'
+      },
+      {
+        id: 'OL3',
+        label: 'Cajón 3 (OL3)',
+        title: 'Bio-Mantenimiento',
+        subtitle: 'Soporte físico y energético',
+        accent: 'border-emerald-500/40 text-emerald-400 bg-emerald-500/10'
+      },
+      {
+        id: 'OL4',
+        label: 'Cajón 4 (OL4)',
+        title: 'Producción y capacidades',
+        subtitle: 'Transformación de recursos en valor',
+        accent: 'border-orange-500/40 text-orange-400 bg-orange-500/10'
+      },
+      {
+        id: 'OL5',
+        label: 'Cajón 5 (OL5)',
+        title: 'Relaciones y cooperación social',
+        subtitle: 'Entorno e interacción social',
+        accent: 'border-violet-500/40 text-violet-400 bg-violet-500/10'
+      },
+      {
+        id: 'OL6',
+        label: 'Cajón 6 (OL6)',
+        title: 'En proceso de asignación / Multi-módulo',
+        subtitle: 'Teorías en revisión, híbridas o transversales',
+        accent: 'border-zinc-500/40 text-zinc-300 bg-zinc-500/10'
+      }
+    ];
+
+    const KEYWORDS = {
+      OL1: ['valor','prioridad','necesidad','maslow','deseo','propósito','proposito','teleolog','axiolog','ética','etica','moral','estima','autorrealización','autorrealizacion','bienestar','preferencia','objetivo vital'],
+      OL2: ['decisión','decision','bayes','riesgo','incertidumbre','certeza','maximin','maximax','utilidad','popper','falsacionismo','epistemolog','hipótesis','hipotesis','racional','mosterín','mosterin','lógica','logica','método','metodo','optimización','optimizacion','programación lineal','programacion lineal','sesgo','pragmatismo','evidencia','conocimiento'],
+      OL3: ['biológ','biolog','fisiolog','salud','sueño','sueno','nutrición','nutricion','energía','energia','entropía','entropia','neguentropía','neguentropia','cuerpo','ejercicio','medicina','homeostasis','metabolismo','descanso','cortisol','estrés físico','estres fisico'],
+      OL4: ['economía','economia','producción','produccion','trabajo','profesión','profesion','dinero','finanzas','ingreso','recurso','bienes','servicio','proceso','capacidad','sen','mill','marx','say','samuelson','carrera','ingeniería','ingenieria','técnica','tecnica','estudio','productividad','capital','formación','formacion','tecnología','tecnologia'],
+      OL5: ['relación','relacion','social','cooperación','cooperacion','negociación','negociacion','juego evolutivo','axelrod','ostrom','sociolog','institución','institucion','comunicación','comunicacion','familia','equipo','comunidad','política','politica','historia','norma social','vínculo','vinculo','afecto','conflicto','amistad']
+    };
+    const INITIAL_THEORIES = [
+      // OL1
+      { module: 'OL1', title: 'Teoría de la motivación humana', author: 'Abraham Maslow', publication: 'A Theory of Human Motivation', year: '1943', status: 'Desarrollada', comment: 'Jerarquía de prepotencia relativa de necesidades humanas.' },
+      { module: 'OL1', title: 'Axiología y Ética teleológica', author: 'Aristóteles, John Stuart Mill', publication: '', year: '', status: 'Nombrada', comment: 'Fundamentos filosóficos para identificar y jerarquizar fines vitales.' },
+      // OL2
+      { module: 'OL2', title: 'Teoría de la decisión moderna', author: 'R. Duncan Luce y Howard Raiffa', publication: 'Games and Decisions', year: '1957', status: 'Desarrollada', comment: 'Situaciones de certeza, riesgo e incertidumbre.' },
+      { module: 'OL2', title: 'Maximización de la utilidad esperada y Regla de Bayes', author: 'John von Neumann y Oskar Morgenstern', publication: 'Theory of Games and Economic Behavior', year: '1944', status: 'Desarrollada', comment: 'Elección bajo condiciones de riesgo.' },
+      { module: 'OL2', title: 'Criterios Maximin y Maximax', author: 'Abraham Wald', publication: 'Statistical Decision Functions', year: '1950', status: 'Desarrollada', comment: 'Criterios de decisión bajo incertidumbre total.' },
+      { module: 'OL2', title: 'Necesidad de un marco de orientación', author: 'Erich Fromm', publication: 'Psicoanálisis de la sociedad contemporánea', year: '1955', status: 'Desarrollada', comment: 'Axioma de seguridad: necesidad de un marco de referencia.' },
+      { module: 'OL2', title: 'Teoría popperiana del conocimiento / Falsacionismo', author: 'Karl Popper', publication: 'Lógica de la investigación científica', year: '1962', status: 'Desarrollada', comment: 'Hipótesis ordenadas, contrastables y falsables.' },
+      { module: 'OL2', title: 'Racionalidad como razonabilidad y estrategia de optimización', author: 'Jesús Mosterín', publication: 'Lo mejor posible, racionalidad y acción humana', year: '2008', status: 'Desarrollada', comment: 'Generación de hipótesis de calidad y evaluación para optimizar decisiones.' },
+      { module: 'OL2', title: 'Teoría de la optimización / Investigación de operaciones', author: 'Leonid Kantorovich, George Dantzig, Walter Nicholson', publication: '', year: '', status: 'Nombrada', comment: 'Optimización restringida aplicada a la existencia humana.' },
+      { module: 'OL2', title: 'Pragmatismo estadounidense', author: 'Charles Sanders Peirce, William James', publication: '', year: '', status: 'Nombrada', comment: 'El valor de una idea reside en sus consecuencias prácticas.' },
+      // OL3
+      { module: 'OL3', title: 'Termodinámica aplicada a sistemas vivos', author: 'Erwin Schrödinger / Nicholas Georgescu-Roegen', publication: '¿Qué es la vida? / The Entropy Law and the Economic Process', year: '1971', status: 'Nombrada', comment: 'Entropía y neguentropía como límites físicos del organismo.' },
+      { module: 'OL3', title: 'Fisiología y medicina preventiva', author: 'Varios', publication: '', year: '', status: 'Nombrada', comment: 'Conocimientos para sostener la capacidad operativa biológica.' },
+      // OL4
+      { module: 'OL4', title: 'Noción de proceso en la ciencia económica', author: 'Nicholas Georgescu-Roegen', publication: 'The Entropy Law and the Economic Process', year: '1971', status: 'Desarrollada', comment: 'Solo es explicable aquello que puede manifestarse como un proceso.' },
+      { module: 'OL4', title: 'Definición popperiano-clásica de la Economía', author: 'Say, Marx, Samuelson, Popper', publication: 'Síntesis propia', year: '1803–1957', status: 'Desarrollada', comment: 'Integra proceso económico, dualidad micro-macro y criterio causal.' },
+      { module: 'OL4', title: 'Noción de bienes y servicios', author: 'John Stuart Mill', publication: 'Principles of Political Economy', year: '1848', status: 'Desarrollada', comment: 'Objetos naturales apropiados para satisfacer necesidades humanas.' },
+      { module: 'OL4', title: 'Enfoque de las capacidades', author: 'Amartya Sen', publication: '', year: '', status: 'Nombrada', comment: 'Capability Approach para transformar medios en fines reales.' },
+      { module: 'OL4', title: 'Ingeniería de procesos y Mecánica de Producción', author: 'Varios', publication: '', year: '', status: 'Nombrada', comment: 'Disciplina técnica para transformar insumos bajo escasez.' },
+      { module: 'OL4', title: 'Elección de carrera profesional', author: 'Montero', publication: '', year: '2000', status: 'Nombrada', comment: 'Criterios orientados al desarrollo profesional.' },
+      // OL5
+      { module: 'OL5', title: 'Teoría de juegos evolutiva y cooperación', author: 'Robert Axelrod, Elinor Ostrom', publication: '', year: '', status: 'Nombrada', comment: 'Cooperación, normas y gestión de bienes comunes.' },
+      { module: 'OL5', title: 'Materialismo histórico e institucionalismo', author: 'Varios', publication: '', year: '', status: 'Nombrada', comment: 'Historicidad e interdependencia social.' },
+      { module: 'OL5', title: 'Sociología', author: 'Varios', publication: '', year: '', status: 'Nombrada', comment: 'Dinámicas colectivas e interacción en el entorno social.' },
+      // OL6
+      { module: 'OL6', title: 'Cibernética', author: 'Norbert Wiener', publication: 'Transversal / Multi-módulo', year: '', status: 'Nombrada', comment: 'Retroalimentación aplicable a estudio (OL4) o descanso (OL3).' },
+      { module: 'OL6', title: 'Teoría General de Sistemas', author: 'Ludwig von Bertalanffy', publication: 'Transversal / Multi-módulo', year: '', status: 'Nombrada', comment: 'Macro-teoría asignable según la decisión diaria que modifica.' }
+    ];
+
+    const AXIOMS = [
+      { title: 'Ontológico', ref: 'Realidad cuántica', desc: 'La materia tiene naturaleza cuántica e indeterminada; se materializa a través de la percepción de nuestros sentidos.' },
+      { title: 'De Seguridad', ref: 'Erich Fromm (1955)', desc: 'Todo ser humano necesita un marco de orientación para archivar, categorizar y estabilizar su relación con el medio.' },
+      { title: 'Epistemológico', ref: 'Karl Popper (1962)', desc: 'Las ciencias son sistemas de hipótesis ordenadas, corroborables y falsables que parten de supuestos o axiomas.' },
+      { title: 'De Necesidad', ref: 'Abraham Maslow', desc: 'Las necesidades son inherentes a la condición humana y orientan la acción hacia bienes y servicios.' },
+      { title: 'Teleológico', ref: 'Propósito vital', desc: 'Toda acción orientada a satisfacer necesidades implica una dirección consciente o inconsciente hacia fines valorados.' },
+      { title: 'Normativo', ref: 'Criterio de valor', desc: 'Permite juzgar qué orden de prioridades y normas de conducta resultan preferibles para una vida óptima.' },
+      { title: 'Agencia y capacidad', ref: 'Poder causal', desc: 'El individuo delibera y elige autónomamente, requiriendo desarrollar capacidades para materializar sus fines.' },
+      { title: 'Adaptabilidad', ref: 'Entorno dinámico', desc: 'Optimizar la vida exige aprendizaje continuo, revisión del marco de orientación e innovación frente al cambio.' },
+      { title: 'Historicidad', ref: 'Tiempo irreversible', desc: 'Toda acción ocurre en una trayectoria acumulativa que hereda condiciones previas y configura el futuro.' },
+      { title: 'Interdependencia', ref: 'Cooperación social', desc: 'Ningún individuo actúa en el vacío; el proceso vital se coordina constantemente con otros agentes e instituciones.' }
+    ];
+
+
+
+    let theories = [], axioms = [], searchQuery = '', lastAddedId = null, pendingDeleteId = null;
+    let openDrawers = new Set(['OL1','OL2','OL3','OL4','OL5','OL6']);
+    let toastTimer = null, cloud = null, cloudUnsubs = [];
+
+    const $ = id => document.getElementById(id);
+    function setSyncStatus(state, label) {
+      const dot = $('sync-dot'), text = $('sync-text');
+      dot.className = 'h-2 w-2 rounded-full ' + (state === 'ok' ? 'bg-emerald-500' : state === 'saving' ? 'bg-amber-400 animate-pulse' : 'bg-rose-500');
+      text.textContent = label;
+      $('cloud-detail').textContent = label;
+    }
+    function toast(message) {
+      const el = $('toast'); el.textContent = message;
+      el.classList.remove('opacity-0','translate-y-4'); clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('opacity-0','translate-y-4'), 2800);
+    }
+    function esc(value='') { return String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+    function normalize(value='') { return String(value).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase(); }
+    function localSeed() {
+      const saved = readLocal();
+      if (!saved.theories.length) saved.theories = INITIAL_THEORIES.map((t,i)=>({ ...t, id:`seed-${String(i+1).padStart(3,'0')}`, createdAt:Date.now(), updatedAt:Date.now() }));
+      if (!saved.axioms.length) saved.axioms = AXIOMS.map((a,i)=>({ ...a, id:`axiom-${String(i+1).padStart(2,'0')}`, createdAt:Date.now(), updatedAt:Date.now() }));
+      theories = saved.theories; axioms = saved.axioms; saveLocal();
+    }
+    function readLocal() {
+      try { const x=JSON.parse(localStorage.getItem(LOCAL_DATA_KEY)||'{}'); return {theories:Array.isArray(x.theories)?x.theories:[],axioms:Array.isArray(x.axioms)?x.axioms:[]}; }
+      catch { return {theories:[],axioms:[]}; }
+    }
+    function saveLocal() { try { localStorage.setItem(LOCAL_DATA_KEY,JSON.stringify({theories,axioms,updatedAt:new Date().toISOString()})); } catch(e) { console.warn('No se pudo guardar la copia local',e); } }
+    function classifyTheory(data) {
+      const text = normalize([data.title,data.author,data.publication,data.year,data.status,data.comment].join(' '));
+      const weights = {OL1:0,OL2:0,OL3:0,OL4:0,OL5:0}; const hits = {};
+      for (const [module, words] of Object.entries(KEYWORDS)) {
+        hits[module] = [];
+        for (const word of words) { const term=normalize(word); if (term && text.includes(term)) { weights[module] += term.length >= 9 ? 2 : 1; hits[module].push(word); } }
+      }
+      const sorted = Object.entries(weights).sort((a,b)=>b[1]-a[1]);
+      const [top, score] = sorted[0]; const tied = sorted.filter(x=>x[1]===score && score>0).map(x=>x[0]);
+      const second = sorted[1]?.[1] || 0;
+      if (score === 0 || (tied.length > 1 && score-second < 2)) return {module:'OL6',weights,hits,reason:score===0?'No se encontraron señales temáticas suficientes; queda pendiente de revisión.':`Afinidad compartida entre ${tied.join(', ')}; requiere revisión.`};
+      return {module:top,weights,hits,reason:`Mayor afinidad con ${top}: ${hits[top].slice(0,5).join(', ')}.`};
+    }
+    function filteredTheories(module) {
+      const status = $('status-filter').value, sort = $('sort-select').value, q = normalize(searchQuery.trim());
+      let rows = theories.filter(t => (!module || module==='all' || t.module===module) && (status==='all' || t.status===status));
+      if (q) rows = rows.filter(t => normalize([t.title,t.author,t.publication,t.year,t.comment,t.status,t.module].join(' ')).includes(q));
+      rows.sort((a,b)=> sort==='title' ? a.title.localeCompare(b.title,'es') : sort==='year' ? String(b.year||'').localeCompare(String(a.year||'')) : sort==='module' ? a.module.localeCompare(b.module) : (b.updatedAt||b.createdAt||0)-(a.updatedAt||a.createdAt||0));
+      return rows;
+    }
+    function renderDrawers() {
+      const container=$('drawers-container'); if (!container) return;
+      const moduleFilter=$('module-filter').value, allRows=filteredTheories(moduleFilter);
+      $('theory-count').textContent=`${allRows.length} ${allRows.length===1?'teoría':'teorías'} · ${theories.length} en total`;
+      const visibleDrawers=DRAWERS.filter(d=>moduleFilter==='all'||d.id===moduleFilter);
+      container.innerHTML=visibleDrawers.map(d=>{
+        const items=allRows.filter(t=>t.module===d.id), isOpen=openDrawers.has(d.id)||!!searchQuery;
+        return `<section id="drawer-${d.id}" class="overflow-hidden rounded-2xl border border-white/10 bg-[#1c1f26] transition hover:border-white/20">
+          <button type="button" data-toggle="${d.id}" class="flex w-full items-center justify-between gap-4 px-5 py-4 text-left sm:px-6"><div class="flex min-w-0 items-center gap-3.5"><span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border text-xs font-extrabold ${d.accent}">${d.id}</span><div class="min-w-0"><p class="truncate text-[11px] font-medium uppercase tracking-wider text-zinc-400">${d.label} · ${d.subtitle}</p><h3 class="truncate text-base font-bold text-stone-100 sm:text-lg">${d.title}</h3></div></div><div class="flex shrink-0 items-center gap-3"><span class="rounded-full bg-[#14161a] px-2.5 py-1 text-xs font-semibold text-zinc-300 ring-1 ring-white/10">${items.length}</span><span class="text-zinc-400">${isOpen?'⌃':'⌄'}</span></div></button>
+          <div class="${isOpen?'block border-t border-white/10 bg-[#181b21] px-5 py-5 sm:px-6':'hidden'}">${items.length?`<div class="grid gap-3.5 md:grid-cols-2">${items.map(t=>`<article id="card-${esc(t.id)}" class="flex flex-col justify-between rounded-xl border border-white/10 bg-[#232730] p-4 transition hover:border-amber-500/30 ${t.id===lastAddedId?'highlight-new':''}"><div><div class="flex items-start justify-between gap-2"><h4 class="text-sm font-bold leading-snug text-stone-100">${esc(t.title)}</h4><span class="shrink-0 rounded-md px-2 py-0.5 text-[10px] font-semibold ${t.status==='Desarrollada'?'bg-amber-500/15 text-amber-300 ring-1 ring-amber-500/30':'bg-zinc-700/70 text-zinc-300'}">${esc(t.status||'Nombrada')}</span></div>${t.author?`<p class="mt-1.5 text-xs font-medium text-amber-400">${esc(t.author)}</p>`:''}${[t.publication,t.year].filter(Boolean).length?`<p class="mt-0.5 text-[11px] text-zinc-400">${esc([t.publication,t.year].filter(Boolean).join(' · '))}</p>`:''}${t.comment?`<p class="mt-2.5 text-xs leading-relaxed text-zinc-300">${esc(t.comment)}</p>`:''}</div><div class="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-white/10 pt-3"><label class="flex items-center gap-1.5 text-[11px] text-zinc-400">Mover a:<select data-move-id="${esc(t.id)}" class="rounded-lg border border-white/10 bg-[#14161a] px-2 py-1 text-[11px] font-semibold text-stone-200">${DRAWERS.map(o=>`<option value="${o.id}" ${o.id===t.module?'selected':''}>${o.id}</option>`).join('')}</select></label><div class="flex gap-1"><button type="button" data-edit-id="${esc(t.id)}" class="rounded-lg px-2 py-1.5 text-[11px] text-amber-300 hover:bg-amber-500/10">Editar</button><button type="button" data-delete-id="${esc(t.id)}" class="rounded-lg px-2 py-1.5 text-[11px] text-zinc-400 hover:bg-rose-500/15 hover:text-rose-400">Eliminar</button></div></div></article>`).join('')}</div>`:`<p class="rounded-xl border border-dashed border-white/10 py-6 text-center text-xs text-zinc-500">${searchQuery?'No hay teorías que coincidan con los filtros.':'Este cajón está vacío por ahora.'}</p>`}</div></section>`;
+      }).join('');
+      container.querySelectorAll('[data-toggle]').forEach(b=>b.addEventListener('click',()=>{openDrawers.has(b.dataset.toggle)?openDrawers.delete(b.dataset.toggle):openDrawers.add(b.dataset.toggle);renderDrawers();}));
+      container.querySelectorAll('[data-move-id]').forEach(s=>s.addEventListener('change',()=>moveTheory(s.dataset.moveId,s.value)));
+      container.querySelectorAll('[data-edit-id]').forEach(b=>b.addEventListener('click',()=>openEditModal(b.dataset.editId)));
+      container.querySelectorAll('[data-delete-id]').forEach(b=>b.addEventListener('click',()=>openDeleteModal(b.dataset.deleteId,theories.find(t=>t.id===b.dataset.deleteId)?.title||'esta teoría')));
+    }
+    function renderAxioms() {
+      $('axioms-grid').innerHTML=axioms.map((a,i)=>`<article class="rounded-2xl border border-white/10 bg-[#1c1f26] p-4 transition hover:border-amber-500/30"><div class="flex items-center justify-between gap-2"><span class="text-xs font-bold text-amber-500">${String(i+1).padStart(2,'0')}</span><span class="rounded-full bg-[#14161a] px-2 py-0.5 text-[10px] text-zinc-400">${esc(a.ref||'')}</span></div><h3 class="mt-2 text-sm font-bold text-stone-100">Axioma ${esc(a.title)}</h3><p class="mt-1 text-xs leading-relaxed text-zinc-400">${esc(a.desc)}</p><button data-edit-axiom="${esc(a.id)}" class="mt-3 text-[11px] font-semibold text-amber-400 hover:text-amber-300">Editar axioma</button></article>`).join('');
+      $('axioms-count')?.replaceChildren(document.createTextNode(`${axioms.length} axiomas fundamentales`));
+      document.querySelectorAll('[data-edit-axiom]').forEach(b=>b.addEventListener('click',()=>editAxiom(b.dataset.editAxiom)));
+    }
+    function renderAll(){renderDrawers();renderAxioms();}
+
+    // Persistencia: localStorage siempre mantiene una copia de trabajo. Firebase es opcional.
+    async function connectFirebase(config) {
+      const appSdk=await import('https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js');
+      const authSdk=await import('https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js');
+      const dbSdk=await import('https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js');
+      const existingApp=appSdk.getApps().find(a=>a.name==='optimal-life');
+      const app=existingApp||appSdk.initializeApp(config, 'optimal-life');
+      const auth=authSdk.getAuth(app);
+      await authSdk.setPersistence(auth, authSdk.browserLocalPersistence);
+      if (auth.authStateReady) await auth.authStateReady();
+      if(!auth.currentUser) await authSdk.signInAnonymously(auth);
+      const db=dbSdk.getFirestore(app);
+      const tRef=dbSdk.collection(db,'artifacts','optimal-life','users',SYNC_KEY,'theories');
+      const aRef=dbSdk.collection(db,'artifacts','optimal-life','users',SYNC_KEY,'axioms');
+      cloud={dbSdk,db,tRef,aRef};
+      const [ts,as]=await Promise.all([dbSdk.getDocs(tRef),dbSdk.getDocs(aRef)]);
+      if(ts.empty){for(const t of theories){const {id,...data}=t;await dbSdk.setDoc(dbSdk.doc(tRef,id),{...data,createdAt:t.createdAt||Date.now(),updatedAt:t.updatedAt||Date.now()});}}
+      if(as.empty){for(const a of axioms){const {id,...data}=a;await dbSdk.setDoc(dbSdk.doc(aRef,id),{...data,id,createdAt:a.createdAt||Date.now(),updatedAt:a.updatedAt||Date.now()});}}
+      cloudUnsubs.push(dbSdk.onSnapshot(tRef,snap=>{theories=snap.docs.map(d=>({id:d.id,...d.data()}));theories.sort((a,b)=>(b.updatedAt||b.createdAt||0)-(a.updatedAt||a.createdAt||0));saveLocal();renderDrawers();setSyncStatus('ok','Sincronizado · Firebase');},err=>{console.error(err);setSyncStatus('error',`Firebase: ${err.code||'error de lectura'}`);}));
+      cloudUnsubs.push(dbSdk.onSnapshot(aRef,snap=>{axioms=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>a.id.localeCompare(b.id));saveLocal();renderAxioms();},err=>{console.error(err);toast('No se pudieron sincronizar los axiomas.');}));
+      setSyncStatus('ok','Conectado · sincronización multidispositivo');
+    }
+    async function persistTheory(id,data,create=false){
+      const now=Date.now(); const old=theories.find(t=>t.id===id);
+      const row={...(old||{}),...data,id,createdAt:old?.createdAt||now,updatedAt:now};
+      if(create) theories.unshift(row); else theories=theories.map(t=>t.id===id?row:t);
+      saveLocal();renderDrawers();
+      if(cloud){try{const {dbSdk,tRef}=cloud;await dbSdk.setDoc(dbSdk.doc(tRef,id),row);setSyncStatus('ok','Sincronizado · Firebase');}catch(e){console.error(e);setSyncStatus('error',`Guardado local; Firebase: ${e.code||'error'}`);toast('Guardado en este dispositivo, pero no en la nube.');return false;}}
+      else setSyncStatus('saving','Guardado en este dispositivo · Firebase sin configurar');
+      return true;
+    }
+    async function addTheory(data){const id='theory-'+(crypto.randomUUID?.()||Date.now().toString(36));lastAddedId=id;openDrawers.add(data.module);const ok=await persistTheory(id,data,true);if(ok)toast(`Añadida a ${data.module}`);return ok?id:null;}
+    async function updateTheory(id,data){const ok=await persistTheory(id,data,false);if(ok)toast('Teoría actualizada');return ok;}
+    async function moveTheory(id,module){const ok=await updateTheory(id,{module});if(ok){openDrawers.add(module);renderDrawers();}}
+    async function deleteTheory(id){theories=theories.filter(t=>t.id!==id);saveLocal();renderDrawers();if(cloud){try{await cloud.dbSdk.deleteDoc(cloud.dbSdk.doc(cloud.tRef,id));setSyncStatus('ok','Sincronizado · Firebase');}catch(e){console.error(e);setSyncStatus('error','Error al eliminar en Firebase');toast('Eliminación local; no se pudo actualizar la nube.');}}else setSyncStatus('saving','Eliminado localmente');toast('Teoría eliminada');}
+    function openDeleteModal(id,title){pendingDeleteId=id;$('delete-modal-text').textContent=`Se eliminará «${title}» permanentemente de este dispositivo${cloud?' y de los dispositivos sincronizados':''}.`;$('delete-modal').classList.remove('hidden');$('delete-modal').classList.add('flex');}
+    window.closeDeleteModal=()=>{pendingDeleteId=null;$('delete-modal').classList.add('hidden');$('delete-modal').classList.remove('flex');};
+    $('confirm-delete-btn').addEventListener('click',async()=>{if(!pendingDeleteId)return;const id=pendingDeleteId;window.closeDeleteModal();await deleteTheory(id);});
+    function openEditModal(id){const t=theories.find(x=>x.id===id);if(!t)return;for(const [field,el] of Object.entries({id:'edit-id',title:'edit-title',author:'edit-author',publication:'edit-publication',year:'edit-year',status:'edit-status',module:'edit-module',comment:'edit-comment'}))$(el).value=t[field]||'';$('edit-modal').classList.remove('hidden');$('edit-modal').classList.add('flex');}
+    window.closeEditModal=()=>{$('edit-modal').classList.add('hidden');$('edit-modal').classList.remove('flex');};
+    $('edit-form').addEventListener('submit',async e=>{e.preventDefault();const id=$('edit-id').value;const data={title:$('edit-title').value.trim(),author:$('edit-author').value.trim(),publication:$('edit-publication').value.trim(),year:$('edit-year').value.trim(),status:$('edit-status').value,module:$('edit-module').value,comment:$('edit-comment').value.trim()};if(!data.title)return;if(await updateTheory(id,data)){window.closeEditModal();openDrawers.add(data.module);}});
+    async function editAxiom(id){const a=axioms.find(x=>x.id===id);if(!a)return;const title=prompt('Título del axioma:',a.title);if(title===null)return;const ref=prompt('Referencia:',a.ref||'');if(ref===null)return;const desc=prompt('Descripción:',a.desc);if(desc===null)return;const next={...a,title:title.trim(),ref:ref.trim(),desc:desc.trim(),updatedAt:Date.now()};axioms=axioms.map(x=>x.id===id?next:x);saveLocal();renderAxioms();if(cloud){try{await cloud.dbSdk.setDoc(cloud.dbSdk.doc(cloud.aRef,id),next);toast('Axioma actualizado y sincronizado');}catch(e){console.error(e);toast('Axioma actualizado localmente; error de nube.');}}else toast('Axioma actualizado en este dispositivo');}
+
+    $('theory-form').addEventListener('submit',async e=>{e.preventDefault();const data={title:$('input-title').value.trim(),author:$('input-author').value.trim(),publication:$('input-publication').value.trim(),year:$('input-year').value.trim(),status:$('input-status').value,comment:$('input-comment').value.trim()};if(!data.title)return;const result=classifyTheory(data);data.module=result.module;const banner=$('classification-banner');banner.classList.remove('hidden');banner.innerHTML=`<div class="flex flex-col justify-between gap-2 sm:flex-row sm:items-center"><div><span class="rounded-md bg-amber-500/20 px-2 py-0.5 text-xs font-bold text-amber-300">${result.module}</span><span class="ml-2 font-semibold text-stone-100">${esc(data.title)}</span><p class="mt-1 text-xs text-zinc-200">${esc(result.reason)}</p><p class="mt-1 text-[11px] text-zinc-400">Puntuación: ${Object.entries(result.weights).map(([k,v])=>`${k} ${v}`).join(' · ')}</p></div><a href="#drawer-${result.module}" class="text-xs font-semibold text-amber-400">Ir al cajón →</a></div>`;const id=await addTheory(data);if(id){e.target.reset();setTimeout(()=>document.getElementById(`card-${id}`)?.scrollIntoView({behavior:'smooth',block:'center'}),350);}});
+    const searchInput=$('search-input');searchInput.addEventListener('input',e=>{searchQuery=e.target.value;$('clear-search').classList.toggle('hidden',!searchQuery);renderDrawers();});
+    $('clear-search').addEventListener('click',()=>{searchInput.value='';searchQuery='';$('clear-search').classList.add('hidden');renderDrawers();});
+    ['module-filter','status-filter','sort-select'].forEach(id=>$(id).addEventListener('change',renderDrawers));
+    window.toggleAllDrawers=open=>{if(open)DRAWERS.forEach(d=>openDrawers.add(d.id));else openDrawers.clear();renderDrawers();};
+    window.openConfigModal=()=>{$('config-modal').classList.remove('hidden');$('config-modal').classList.add('flex');$('firebase-config').value=localStorage.getItem(FIREBASE_CONFIG_KEY)||'';};
+    window.closeConfigModal=()=>{$('config-modal').classList.add('hidden');$('config-modal').classList.remove('flex');};
+    window.exportJSON=()=>{const payload={app:'Optimal Life',version:3,exportedAt:new Date().toISOString(),theories,axioms};const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=`optimal-life-backup-${new Date().toISOString().slice(0,10)}.json`;a.click();URL.revokeObjectURL(url);toast('Copia de seguridad descargada');};
+    $('import-json').addEventListener('change',async e=>{const file=e.target.files?.[0];if(!file)return;try{const data=JSON.parse(await file.text());const rows=Array.isArray(data)?data:data.theories;if(!Array.isArray(rows)||!rows.every(t=>t&&typeof t.title==='string'&&DRAWERS.some(d=>d.id===t.module)))throw new Error('El archivo no contiene teorías válidas o tiene cajones incorrectos.');if(!confirm(`Se importarán ${rows.length} teorías. Se añadirán sin borrar los actuales. ¿Continuar?`))return;let added=0;for(const t of rows){const signature=normalize([t.title,t.author,t.publication,t.year,t.module].join('|'));if(theories.some(x=>normalize([x.title,x.author,x.publication,x.year,x.module].join('|'))===signature))continue;const id='import-'+(crypto.randomUUID?.()||Date.now().toString(36)+'-'+added);await persistTheory(id,{...t},true);added++;}if(Array.isArray(data.axioms)){for(const a of data.axioms){if(!a.title)continue;const existing=axioms.find(x=>x.id===a.id);if(existing)continue;const id=a.id||'axiom-import-'+(crypto.randomUUID?.()||Date.now().toString(36));const row={...a,id};axioms.push(row);if(cloud)await cloud.dbSdk.setDoc(cloud.dbSdk.doc(cloud.aRef,id),row);}}saveLocal();renderAll();toast(`Importadas ${added} teorías nuevas; duplicadas omitidas.`);}catch(err){console.error(err);toast(`No se pudo importar: ${err.message}`);}finally{e.target.value='';}});
+    $('save-firebase-config').addEventListener('click',async()=>{try{const config=JSON.parse($('firebase-config').value);if(!config.apiKey||!config.projectId||!config.appId)throw new Error('Faltan apiKey, projectId o appId.');localStorage.setItem(FIREBASE_CONFIG_KEY,JSON.stringify(config));window.closeConfigModal();await startCloud(config);}catch(e){console.error(e);toast(`No se pudo conectar: ${e.message}`);setSyncStatus('error','Configuración Firebase no válida o conexión fallida');}});
+    $('use-local-mode').addEventListener('click',()=>{localStorage.removeItem(FIREBASE_CONFIG_KEY);cloudUnsubs.forEach(fn=>fn());cloudUnsubs=[];cloud=null;window.closeConfigModal();setSyncStatus('saving','Modo local · datos guardados en este dispositivo');toast('Modo local activado.');});
+    async function startCloud(config){cloudUnsubs.forEach(fn=>fn());cloudUnsubs=[];cloud=null;setSyncStatus('saving','Conectando con Firebase…');try{await connectFirebase(config);}catch(e){console.error(e);cloud=null;setSyncStatus('error',`Firebase no disponible: ${e.code||e.message}`);toast('La aplicación sigue disponible en modo local. Revisa Auth, Firestore y las reglas.');}}
+
+    // La interfaz y el catálogo se muestran inmediatamente, incluso sin Firebase configurado.
+    localSeed();renderAll();setSyncStatus('saving','Modo local · datos guardados en este dispositivo');
+    const existingConfig=localStorage.getItem(FIREBASE_CONFIG_KEY);
+    if(existingConfig){try{await startCloud(JSON.parse(existingConfig));}catch(e){console.warn(e);}}
+  </script>
+</body>
+</html>
